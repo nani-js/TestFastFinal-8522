@@ -1,0 +1,52 @@
+# TestFast Build Progress
+
+## Done
+- [x] app_init
+- [x] design.md
+- [x] DB schema (users, sessions, accounts, verifications, tester_profiles, apps, applications, messages)
+- [x] db:push
+- [x] auth.ts (Better Auth)
+- [x] middleware/auth.ts
+- [x] routes/apps.ts
+- [x] routes/applications.ts
+- [x] routes/testers.ts
+- [x] routes/messages.ts
+- [x] routes/dashboard.ts
+- [x] routes/seed.ts
+- [x] utils.ts
+- [x] api/index.ts (all routes wired)
+- [x] lib/auth.ts (client)
+- [x] lib/api.ts
+- [x] lib/utils.ts
+- [x] styles.css
+- [x] components/ui/button.tsx
+- [x] components/ui/input.tsx
+- [x] components/ui/badge.tsx
+- [x] components/ui/card.tsx
+- [x] components/ui/modal.tsx
+- [x] components/ui/skeleton.tsx
+- [x] components/navbar.tsx
+- [x] components/sidebar.tsx
+- [x] components/stats-card.tsx
+- [x] components/app-card.tsx
+- [x] components/tester-card.tsx
+
+## TODO
+- [ ] pages/index.tsx (landing page - full)
+- [ ] pages/login.tsx
+- [ ] pages/signup.tsx
+- [ ] pages/developer/index.tsx (dashboard overview)
+- [ ] pages/developer/apps.tsx
+- [ ] pages/developer/testers.tsx
+- [ ] pages/developer/messages.tsx
+- [ ] pages/developer/settings.tsx
+- [ ] pages/tester/index.tsx (dashboard overview)
+- [ ] pages/tester/explore.tsx
+- [ ] pages/tester/applications.tsx
+- [ ] pages/tester/messages.tsx
+- [ ] pages/tester/settings.tsx
+- [ ] components/protected-route.tsx
+- [ ] app.tsx (routes)
+- [ ] bun run build + fix errors
+- [ ] seed call
+- [ ] deliver
