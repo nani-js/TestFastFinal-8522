@@ -14,6 +14,7 @@ import DeveloperApps from "./pages/developer/apps";
 import DeveloperTesters from "./pages/developer/testers";
 import DeveloperMessages from "./pages/developer/messages";
 import DeveloperSettings from "./pages/developer/settings";
+import DeveloperAnalytics from "./pages/developer/analytics";
 
 // Tester pages
 import TesterDashboard from "./pages/tester/index";
@@ -43,6 +44,13 @@ function App() {
           {() => (
             <ProtectedRoute requiredRole="developer">
               <DeveloperApps />
+            </ProtectedRoute>
+          )}
+        </Route>
+        <Route path="/developer/apps/:id/analytics">
+          {() => (
+            <ProtectedRoute requiredRole="developer">
+              <DeveloperAnalytics />
             </ProtectedRoute>
           )}
         </Route>

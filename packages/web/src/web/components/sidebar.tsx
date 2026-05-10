@@ -18,19 +18,19 @@ export function Sidebar({ role }: SidebarProps) {
   const { data: session } = authClient.useSession();
 
   const developerLinks = [
-    { href: "/dashboard/developer", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/dashboard/developer/apps", label: "Your Apps", icon: Package },
-    { href: "/dashboard/developer/testers", label: "Explore Testers", icon: Users },
-    { href: "/dashboard/developer/messages", label: "Messages", icon: MessageSquare },
-    { href: "/dashboard/developer/settings", label: "Settings", icon: Settings },
+    { href: "/developer", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/developer/apps", label: "Your Apps", icon: Package },
+    { href: "/developer/testers", label: "Explore Testers", icon: Users },
+    { href: "/developer/messages", label: "Messages", icon: MessageSquare },
+    { href: "/developer/settings", label: "Settings", icon: Settings },
   ];
 
   const testerLinks = [
-    { href: "/dashboard/tester", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/dashboard/tester/explore", label: "Explore Apps", icon: Search },
-    { href: "/dashboard/tester/applications", label: "Applications", icon: FileText },
-    { href: "/dashboard/tester/messages", label: "Messages", icon: MessageSquare },
-    { href: "/dashboard/tester/settings", label: "Settings", icon: Settings },
+    { href: "/tester", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/tester/explore", label: "Explore Apps", icon: Search },
+    { href: "/tester/applications", label: "Applications", icon: FileText },
+    { href: "/tester/messages", label: "Messages", icon: MessageSquare },
+    { href: "/tester/settings", label: "Settings", icon: Settings },
   ];
 
   const links = role === "developer" ? developerLinks : testerLinks;
@@ -45,9 +45,7 @@ export function Sidebar({ role }: SidebarProps) {
       {/* Logo */}
       <Link href="/">
         <div className="flex items-center gap-2.5 px-4 py-5 border-b border-[#222] cursor-pointer hover:opacity-80 transition-opacity">
-          <div className="w-7 h-7 bg-emerald-500 rounded-lg flex items-center justify-center flex-shrink-0">
-            <Zap className="w-3.5 h-3.5 text-white" fill="white" />
-          </div>
+          <img src="/logo-v5.png" alt="TestFast" className="w-7 h-7 object-contain flex-shrink-0" />
           <span className="font-bold text-white font-['Poppins']">TestFast</span>
         </div>
       </Link>
@@ -56,7 +54,7 @@ export function Sidebar({ role }: SidebarProps) {
       <nav className="flex-1 px-3 py-4 space-y-0.5">
         {links.map((link) => {
           const Icon = link.icon;
-          const isActive = location === link.href || (link.href !== "/dashboard/developer" && link.href !== "/dashboard/tester" && location.startsWith(link.href));
+          const isActive = location === link.href || (link.href !== "/developer" && link.href !== "/tester" && location.startsWith(link.href));
           return (
             <Link key={link.href} href={link.href}>
               <motion.div

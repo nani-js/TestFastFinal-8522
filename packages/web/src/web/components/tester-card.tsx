@@ -16,6 +16,7 @@ interface TesterCardProps {
     rating?: number;
     completedTests?: number;
     isPremium?: boolean | number;
+    twitterHandle?: string;
   };
   onHire?: (tester: any) => void;
   onMessage?: (tester: any) => void;
@@ -64,9 +65,25 @@ export function TesterCard({ tester, onHire, onMessage }: TesterCardProps) {
             </div>
           </div>
         </div>
-        <Badge variant={expColor[tester.experience as keyof typeof expColor] ?? "default"} className="capitalize">
-          {tester.experience}
-        </Badge>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {tester.twitterHandle && (
+            <a
+              href={`https://x.com/${tester.twitterHandle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="w-7 h-7 flex items-center justify-center rounded-md bg-[#1a1a1a] hover:bg-[#222] transition-colors text-[#71717a] hover:text-white"
+              title={`@${tester.twitterHandle} on X`}
+            >
+              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+          )}
+          <Badge variant={expColor[tester.experience as keyof typeof expColor] ?? "default"} className="capitalize">
+            {tester.experience}
+          </Badge>
+        </div>
       </div>
 
       {/* Bio */}

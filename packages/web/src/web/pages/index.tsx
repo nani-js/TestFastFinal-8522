@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { motion, useInView } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -48,90 +49,199 @@ function FadeIn({ children, delay = 0, className = "" }: { children: React.React
   );
 }
 
-// SVG Hero illustration
-function HeroIllustration() {
+// Interactive Hero Panel
+function InteractiveHeroPanel() {
+  const [applied, setApplied] = useState(false);
+  const [platformIdx, setPlatformIdx] = useState(0);
+  const [notifIdx, setNotifIdx] = useState(0);
+  const [earnings, setEarnings] = useState(0);
+
+  const platforms = ["Android", "iOS", "Web"];
+  const platformColors: Record<string, string> = {
+    Android: "text-green-400 bg-green-500/10 border-green-500/20",
+    iOS: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+    Web: "text-purple-400 bg-purple-500/10 border-purple-500/20",
+  };
+
+  const notifications = [
+    { icon: "✅", text: "Rahul S. joined your test", time: "2s ago" },
+    { icon: "🐛", text: "Bug reported: Crash on login", time: "8s ago" },
+    { icon: "💰", text: "₹500 reward released", time: "15s ago" },
+  ];
+
+  const testers = [
+    { name: "Rahul S.", initials: "RS", color: "bg-emerald-500/20 text-emerald-400" },
+    { name: "Priya P.", initials: "PP", color: "bg-blue-500/20 text-blue-400" },
+    { name: "Mohamed A.", initials: "MA", color: "bg-amber-500/20 text-amber-400" },
+    { name: "Chen W.", initials: "CW", color: "bg-purple-500/20 text-purple-400" },
+  ];
+
+  // Platform pill cycles
+  useEffect(() => {
+    const t = setInterval(() => setPlatformIdx(i => (i + 1) % platforms.length), 2000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Notification cycles
+  useEffect(() => {
+    const t = setInterval(() => setNotifIdx(i => (i + 1) % notifications.length), 3000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Earnings counter
+  useEffect(() => {
+    let v = 0;
+    const target = 750;
+    const step = target / 40;
+    const t = setInterval(() => {
+      v += step;
+      if (v >= target) { setEarnings(target); clearInterval(t); }
+      else setEarnings(Math.floor(v));
+    }, 40);
+    return () => clearInterval(t);
+  }, []);
+
+  const handleApply = () => {
+    setApplied(true);
+    setTimeout(() => setApplied(false), 2000);
+  };
+
+  const currentPlatform = platforms[platformIdx];
+
   return (
-    <div className="relative w-full max-w-lg mx-auto">
-      {/* Main card */}
+    <div className="relative w-full max-w-md mx-auto select-none" style={{ minHeight: 340 }}>
+      {/* Main app card */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5, duration: 0.6 }}
-        className="bg-[#111] border border-[#222] rounded-2xl p-5 shadow-2xl"
+        whileHover={{ y: -4, boxShadow: "0 24px 60px rgba(16,185,129,0.12)" }}
+        className="bg-[#111] border border-[#222] rounded-2xl p-5 shadow-2xl cursor-default"
+        style={{ transition: "box-shadow 0.3s" }}
       >
+        {/* App header */}
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center text-sm">🤖</div>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center text-lg">🤖</div>
             <div>
               <p className="text-sm font-semibold text-white font-['Poppins']">FitTrack Pro</p>
-              <p className="text-xs text-[#71717a]">Android • Active</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <motion.span
+                  key={currentPlatform}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.25 }}
+                  className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${platformColors[currentPlatform]}`}
+                >
+                  {currentPlatform}
+                </motion.span>
+                <span className="text-[10px] text-emerald-400 font-medium">• Active</span>
+              </div>
             </div>
           </div>
-          <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded-md font-medium">₹500</span>
+          <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-lg font-semibold">₹500</span>
         </div>
-        {/* Progress */}
-        <div className="mb-3">
+
+        {/* Progress bar */}
+        <div className="mb-4">
           <div className="flex justify-between text-xs text-[#71717a] mb-1.5">
             <span>Testers recruited</span>
-            <span className="text-emerald-400">8/10</span>
+            <span className="text-emerald-400 font-medium">8 / 10</span>
           </div>
           <div className="h-1.5 bg-[#1a1a1a] rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: "80%" }}
-              transition={{ delay: 1, duration: 1, ease: "easeOut" }}
-              className="h-full bg-emerald-500 rounded-full"
+              transition={{ delay: 1, duration: 1.2, ease: "easeOut" }}
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg, #10b981, #34d399)" }}
             />
           </div>
         </div>
-        {/* Tester list */}
-        <div className="space-y-2">
-          {["Rahul S.", "Priya P.", "Mohamed A."].map((name, i) => (
-            <motion.div
-              key={name}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 1.2 + i * 0.15 }}
-              className="flex items-center gap-2 text-xs text-[#a1a1aa]"
-            >
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-              {name}
-              <span className="ml-auto text-emerald-400">Active</span>
-            </motion.div>
-          ))}
+
+        {/* Tester avatars row */}
+        <div className="flex items-center gap-2 mb-4">
+          <div className="flex -space-x-2">
+            {testers.map((t, i) => (
+              <motion.div
+                key={t.name}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 1.1 + i * 0.12 }}
+                title={t.name}
+                className={`w-7 h-7 rounded-full border-2 border-[#111] flex items-center justify-center text-[10px] font-bold ${t.color}`}
+              >
+                {t.initials}
+              </motion.div>
+            ))}
+          </div>
+          <span className="text-xs text-[#71717a] ml-1">+4 more active</span>
         </div>
+
+        {/* Apply button */}
+        <motion.button
+          onClick={handleApply}
+          whileTap={{ scale: 0.96 }}
+          className={`w-full py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+            applied
+              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+              : "bg-emerald-500 text-white hover:bg-emerald-400"
+          }`}
+        >
+          {applied ? "Applied ✓" : "Apply to Test"}
+        </motion.button>
       </motion.div>
 
-      {/* Floating badge 1 */}
+      {/* Floating notification feed */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.5, duration: 0.4 }}
-        className="absolute -left-8 top-12 bg-[#111] border border-[#222] rounded-xl px-3 py-2 shadow-lg hidden sm:flex items-center gap-2"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 1.4, duration: 0.5 }}
+        className="absolute -left-10 top-8 w-52 bg-[#111] border border-[#222] rounded-xl p-3 shadow-xl hidden sm:block"
       >
-        <div className="w-6 h-6 bg-amber-500/20 rounded-full flex items-center justify-center">
-          <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-        </div>
-        <div>
-          <p className="text-xs font-semibold text-white">4.9 Rating</p>
-          <p className="text-[10px] text-[#71717a]">Top Tester</p>
-        </div>
+        <p className="text-[10px] text-[#71717a] font-medium uppercase tracking-wide mb-2">Live Feed</p>
+        <motion.div
+          key={notifIdx}
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="flex items-start gap-2"
+        >
+          <span className="text-sm mt-0.5">{notifications[notifIdx].icon}</span>
+          <div>
+            <p className="text-[11px] text-white leading-tight">{notifications[notifIdx].text}</p>
+            <p className="text-[10px] text-[#71717a] mt-0.5">{notifications[notifIdx].time}</p>
+          </div>
+        </motion.div>
       </motion.div>
 
-      {/* Floating badge 2 */}
+      {/* Floating earnings badge */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.7, duration: 0.4 }}
-        className="absolute -right-6 bottom-12 bg-[#111] border border-[#222] rounded-xl px-3 py-2 shadow-lg hidden sm:flex items-center gap-2"
+        className="absolute -right-6 bottom-8 bg-[#111] border border-emerald-500/20 rounded-xl px-3 py-2.5 shadow-lg hidden sm:flex items-center gap-2.5"
       >
-        <div className="w-6 h-6 bg-emerald-500/20 rounded-full flex items-center justify-center">
-          <DollarSign className="w-3 h-3 text-emerald-400" />
+        <div className="w-8 h-8 bg-emerald-500/15 rounded-lg flex items-center justify-center">
+          <TrendingUp className="w-4 h-4 text-emerald-400" />
         </div>
         <div>
-          <p className="text-xs font-semibold text-white">₹750 earned</p>
-          <p className="text-[10px] text-[#71717a]">This month</p>
+          <p className="text-xs font-bold text-white">₹{earnings}</p>
+          <p className="text-[10px] text-[#71717a]">Earned this month</p>
         </div>
+      </motion.div>
+
+      {/* Rating badge top right */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1.9, duration: 0.4 }}
+        className="absolute -right-4 top-4 bg-[#111] border border-amber-500/20 rounded-xl px-2.5 py-1.5 shadow-lg hidden sm:flex items-center gap-1.5"
+      >
+        <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+        <p className="text-xs font-semibold text-white">4.9</p>
+        <p className="text-[10px] text-[#71717a]">Top Tester</p>
       </motion.div>
     </div>
   );
@@ -140,11 +250,38 @@ function HeroIllustration() {
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
+      <Helmet>
+        <title>TestFast — Beta Testing Platform for Indie Developers</title>
+        <meta name="description" content="TestFast connects indie developers with real testers. Launch faster, get feedback earlier, and ship with confidence." />
+        <meta property="og:title" content="TestFast — Beta Testing Platform for Indie Developers" />
+        <meta property="og:description" content="Connect with real testers. Get feedback fast. Ship with confidence." />
+      </Helmet>
       <Navbar />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-7xl mx-auto">
+      <section
+        className="pt-32 pb-20 px-6 relative overflow-hidden"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E")`,
+        }}
+      >
+        {/* Dot grid overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(circle, #333 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+            opacity: 0.18,
+          }}
+        />
+        {/* Emerald radial glow */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: "radial-gradient(ellipse 70% 50% at 75% 50%, rgba(16,185,129,0.07) 0%, transparent 70%)",
+          }}
+        />
+        <div className="max-w-7xl mx-auto relative">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <motion.div
@@ -218,7 +355,7 @@ export default function LandingPage() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
             >
-              <HeroIllustration />
+              <InteractiveHeroPanel />
             </motion.div>
           </div>
         </div>
@@ -264,9 +401,7 @@ export default function LandingPage() {
                     </div>
                     <h3 className="font-semibold text-white text-lg font-['Poppins'] mb-2">{item.title}</h3>
                     <p className="text-[#a1a1aa] text-sm leading-relaxed">{item.desc}</p>
-                    {i < 2 && (
-                      <ChevronRight className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 text-[#333] hidden md:block" />
-                    )}
+
                   </div>
                 </FadeIn>
               );
@@ -514,26 +649,26 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {[
               {
-                name: "Starter",
+                name: "Free",
                 price: "Free",
                 sub: "Forever",
-                features: ["1 active app", "Up to 5 testers", "Basic messaging", "7-day testing"],
+                features: ["Access to testers worldwide", "2 Active Apps", "Up to 15 Testers", "Basic Messaging", "14-day testing"],
                 cta: "Get Started",
                 popular: false,
               },
               {
                 name: "Growth",
-                price: "₹999",
+                price: "₹499",
                 sub: "per month",
-                features: ["5 active apps", "Up to 50 testers", "Full messaging", "30-day testing", "Priority matching", "Analytics"],
+                features: ["10 Active Apps", "Up to 100 Testers", "60-day testing", "Premium Testers", "Testing Analytics"],
                 cta: "Start Free Trial",
                 popular: true,
               },
               {
                 name: "Pro",
-                price: "₹2,499",
+                price: "₹1,999",
                 sub: "per month",
-                features: ["Unlimited apps", "Unlimited testers", "Priority support", "Custom testing periods", "Advanced analytics", "API access"],
+                features: ["Unlimited Apps", "Unlimited Testers", "Custom testing periods", "Advanced Testing Analytics", "Developer Support"],
                 cta: "Contact Sales",
                 popular: false,
               },
@@ -581,8 +716,8 @@ export default function LandingPage() {
       <section className="py-20 px-6 border-t border-[#222] bg-[#0d0d0d]">
         <FadeIn>
           <div className="max-w-2xl mx-auto text-center">
-            <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Zap className="w-7 h-7 text-emerald-400" />
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <img src="/logo-v5.png" alt="TestFast" className="w-14 h-14 object-contain" />
             </div>
             <h2 className="text-3xl font-bold font-['Poppins'] mb-4">
               Ready to launch your app?
@@ -610,17 +745,10 @@ export default function LandingPage() {
       <footer className="border-t border-[#222] py-8 px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-emerald-500 rounded-md flex items-center justify-center">
-              <Zap className="w-3 h-3 text-white" fill="white" />
-            </div>
+            <img src="/logo-v5.png" alt="TestFast" className="w-6 h-6 object-contain" />
             <span className="font-bold text-sm text-white font-['Poppins']">TestFast</span>
           </div>
-          <p className="text-xs text-[#71717a]">© 2025 TestFast. Built for indie developers.</p>
-          <div className="flex gap-6 text-xs text-[#71717a]">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Contact</a>
-          </div>
+          <p className="text-xs text-[#71717a]">© 2026 TestFast. Built for indie developers.</p>
         </div>
       </footer>
     </div>

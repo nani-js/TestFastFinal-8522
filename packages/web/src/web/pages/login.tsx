@@ -23,7 +23,7 @@ export default function LoginPage() {
         setError(res.error.message ?? "Invalid credentials");
       } else {
         const role = (res.data?.user as any)?.role;
-        navigate(role === "developer" ? "/dashboard/developer" : "/dashboard/tester");
+        navigate(role === "developer" ? "/developer" : "/tester");
       }
     } catch (err: any) {
       setError(err.message ?? "Login failed");
@@ -43,9 +43,7 @@ export default function LoginPage() {
         {/* Logo */}
         <Link href="/">
           <div className="flex items-center gap-2 mb-8 cursor-pointer w-fit">
-            <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-white" fill="white" />
-            </div>
+            <img src="/logo-v5.png" alt="TestFast" className="w-8 h-8 object-contain" />
             <span className="font-bold text-lg text-white font-['Poppins']">TestFast</span>
           </div>
         </Link>

@@ -43,7 +43,11 @@ export function AppCard({ app, onApply, applied, applicationStatus }: AppCardPro
             <p className="text-xs text-[#71717a] capitalize">{app.platform}</p>
           </div>
         </div>
-        <Badge variant="success">₹{app.reward}</Badge>
+        {app.reward === 0 ? (
+          <Badge variant="default">Free</Badge>
+        ) : (
+          <Badge variant="success">${app.reward}</Badge>
+        )}
       </div>
 
       {/* Description */}

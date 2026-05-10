@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, ne, and } from "drizzle-orm";
+import { eq, ne, and, sql } from "drizzle-orm";
 import { db } from "../database";
 import * as schema from "../database/schema";
 import { requireAuth, authMiddleware } from "../middleware/auth";
@@ -7,8 +7,23 @@ import { nanoid } from "../utils";
 
 export const appsRouter = new Hono()
   .use("*", authMiddleware)
-  // List all apps (for testers)
+  // List all apps (for testers) — filtered by tester's device platform
   .get("/", async (c) => {
+    const user = c.get("user");
+
+    // Get tester's devices if logged in
+    let testerDevices: string[] = [];
+    if (user) {
+      const [profile] = await db
+        .select({ devices: schema.testerProfiles.devices })
+        .from(schema.testerProfiles)
+        .where(eq(schema.testerProfiles.userId, user.id))
+        .limit(1);
+      if (profile?.devices) {
+        try { testerDevices = JSON.parse(profile.devices); } catch {}
+      }
+    }
+
     const allApps = await db
       .select({
         id: schema.apps.id,
@@ -30,9 +45,15 @@ export const appsRouter = new Hono()
       .leftJoin(schema.users, eq(schema.apps.developerId, schema.users.id))
       .where(eq(schema.apps.status, "active"))
       .orderBy(schema.apps.createdAt);
-    return c.json({ apps: allApps }, 200);
+
+    // Filter by platform if tester has devices set
+    const filtered = testerDevices.length > 0
+      ? allApps.filter(a => testerDevices.includes(a.platform))
+      : allApps;
+
+    return c.json({ apps: filtered }, 200);
   })
-  // Get developer's own apps
+  // Get developer's own apps with accepted tester counts
   .get("/mine", requireAuth, async (c) => {
     const user = c.get("user")!;
     const myApps = await db
@@ -40,7 +61,30 @@ export const appsRouter = new Hono()
       .from(schema.apps)
       .where(eq(schema.apps.developerId, user.id))
       .orderBy(schema.apps.createdAt);
-    return c.json({ apps: myApps }, 200);
+
+    // Get accepted application counts for all apps in one query
+    const acceptedCounts = await db
+      .select({
+        appId: schema.applications.appId,
+        count: sql<number>`cast(count(*) as int)`,
+      })
+      .from(schema.applications)
+      .where(
+        and(
+          eq(schema.applications.status, "accepted"),
+          sql`${schema.applications.appId} IN (SELECT id FROM apps WHERE developer_id = ${user.id})`
+        )
+      )
+      .groupBy(schema.applications.appId);
+
+    const countMap = Object.fromEntries(acceptedCounts.map(r => [r.appId, r.count]));
+
+    const appsWithCounts = myApps.map(app => ({
+      ...app,
+      acceptedCount: countMap[app.id] ?? 0,
+    }));
+
+    return c.json({ apps: appsWithCounts }, 200);
   })
   // Create app
   .post("/", requireAuth, async (c) => {
@@ -58,6 +102,7 @@ export const appsRouter = new Hono()
         testersRequired: body.testersRequired ?? 5,
         testingDays: body.testingDays ?? 14,
         apkLink: body.apkLink ?? null,
+        logoUrl: body.logoUrl ?? null,
         screenshots: body.screenshots ? JSON.stringify(body.screenshots) : "[]",
         status: "active",
       })
@@ -79,6 +124,7 @@ export const appsRouter = new Hono()
         testersRequired: body.testersRequired,
         testingDays: body.testingDays,
         apkLink: body.apkLink,
+        logoUrl: body.logoUrl,
         status: body.status,
       })
       .where(and(eq(schema.apps.id, id), eq(schema.apps.developerId, user.id)))

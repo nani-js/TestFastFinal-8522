@@ -18,11 +18,16 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { href: "#features", label: "Features" },
-    { href: "#for-developers", label: "For Developers" },
-    { href: "#for-testers", label: "For Testers" },
-    { href: "#pricing", label: "Pricing" },
+    { id: "features", label: "Features" },
+    { id: "for-developers", label: "For Developers" },
+    { id: "for-testers", label: "For Testers" },
+    { id: "pricing", label: "Pricing" },
   ];
+
+  const scrollTo = (id: string, closeMobile = false) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (closeMobile) setMobileOpen(false);
+  };
 
   return (
     <motion.nav
@@ -40,9 +45,7 @@ export function Navbar() {
             whileHover={{ scale: 1.02 }}
             className="flex items-center gap-2 cursor-pointer"
           >
-            <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-              <Zap className="w-4 h-4 text-white" fill="white" />
-            </div>
+            <img src="/logo-v5.png" alt="TestFast" className="w-8 h-8 object-contain" />
             <span className="font-bold text-lg text-white font-['Poppins']">TestFast</span>
           </motion.div>
         </Link>
@@ -50,20 +53,20 @@ export function Navbar() {
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm text-[#a1a1aa] hover:text-white transition-colors duration-150"
+            <button
+              key={link.id}
+              onClick={() => scrollTo(link.id)}
+              className="text-sm text-[#a1a1aa] hover:text-white transition-colors duration-150 cursor-pointer bg-transparent border-none p-0"
             >
               {link.label}
-            </a>
+            </button>
           ))}
         </div>
 
         {/* CTA */}
         <div className="hidden md:flex items-center gap-3">
           {session ? (
-            <Link href={session.user.role === "developer" ? "/dashboard/developer" : "/dashboard/tester"}>
+            <Link href={session.user.role === "developer" ? "/developer" : "/tester"}>
               <Button variant="primary" size="sm">Dashboard</Button>
             </Link>
           ) : (
@@ -98,18 +101,17 @@ export function Navbar() {
           >
             <div className="flex flex-col gap-4 pt-4">
               {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-[#a1a1aa] hover:text-white transition-colors"
+                <button
+                  key={link.id}
+                  onClick={() => scrollTo(link.id, true)}
+                  className="text-[#a1a1aa] hover:text-white transition-colors text-left bg-transparent border-none p-0 cursor-pointer"
                 >
                   {link.label}
-                </a>
+                </button>
               ))}
               <div className="flex flex-col gap-2 pt-2 border-t border-[#222]">
                 {session ? (
-                  <Link href={session.user.role === "developer" ? "/dashboard/developer" : "/dashboard/tester"}>
+                  <Link href={session.user.role === "developer" ? "/developer" : "/tester"}>
                     <Button variant="primary" className="w-full">Dashboard</Button>
                   </Link>
                 ) : (

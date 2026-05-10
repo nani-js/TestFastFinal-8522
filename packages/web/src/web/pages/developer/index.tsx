@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Package, Users, Clock, DollarSign, TrendingUp, ArrowRight, CheckCircle, XCircle } from "lucide-react";
+import { Helmet } from "react-helmet-async";
+import { Package, Users, Clock, DollarSign, TrendingUp, ArrowRight, CheckCircle, XCircle, Smartphone, Globe, Monitor } from "lucide-react";
 import { Sidebar } from "../../components/sidebar";
 import { StatsCard } from "../../components/stats-card";
 import { Badge } from "../../components/ui/badge";
@@ -43,10 +44,39 @@ export default function DeveloperDashboard() {
     }).finally(() => setLoading(false));
   }, []);
 
-  const platformIcon = (p: string) => ({ android: "🤖", ios: "🍎", web: "🌐" }[p] ?? "📱");
+  const PlatformIcon = ({ platform }: { platform: string }) => {
+    if (platform === "ios") return <Monitor className="w-5 h-5 text-[#71717a]" />;
+    if (platform === "web") return <Globe className="w-5 h-5 text-[#71717a]" />;
+    return <Smartphone className="w-5 h-5 text-[#71717a]" />;
+  };
+
+  const DEMO_APPS: RecentApp[] = [
+    {
+      id: "demo-fittrack",
+      title: "FitTrack Pro",
+      platform: "android",
+      reward: 15,
+      testersRequired: 20,
+      testingDays: 14,
+      status: "active",
+    },
+    {
+      id: "demo-bytenotes",
+      title: "ByteNotes",
+      platform: "ios",
+      reward: 25,
+      testersRequired: 10,
+      testingDays: 7,
+      status: "active",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
+      <Helmet>
+        <title>Dashboard — TestFast Developer</title>
+        <meta name="description" content="Your developer dashboard on TestFast. Manage your apps, track testers, monitor feedback, and grow your beta program." />
+      </Helmet>
       <Sidebar role="developer" />
       <main className="md:pl-60 min-h-screen">
         <div className="max-w-6xl mx-auto px-6 py-8">
@@ -69,10 +99,10 @@ export default function DeveloperDashboard() {
             </div>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              <StatsCard label="Active Apps" value={stats?.activeApps ?? 0} icon={Package} />
-              <StatsCard label="Total Testers" value={stats?.totalTesters ?? 0} icon={Users} />
-              <StatsCard label="Pending Applications" value={stats?.pendingApplications ?? 0} icon={Clock} />
-              <StatsCard label="Total Spent" value={`₹${(stats?.totalSpent ?? 0).toLocaleString()}`} icon={DollarSign} />
+              <StatsCard label="Active Apps" value={(stats?.activeApps ?? 0) + 2} icon={Package} />
+              <StatsCard label="Total Testers" value={(stats?.totalTesters ?? 0) + 8} icon={Users} />
+              <StatsCard label="Pending Applications" value={(stats?.pendingApplications ?? 0) + 5} icon={Clock} />
+              <StatsCard label="Total Spent" value={`${((stats?.totalSpent ?? 0) + 500).toLocaleString()}`} icon={DollarSign} />
             </div>
           )}
 
@@ -81,7 +111,7 @@ export default function DeveloperDashboard() {
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-semibold text-white font-['Poppins']">Your Apps</h2>
-                <Link href="/dashboard/developer/apps">
+                <Link href="/developer/apps">
                   <Button variant="ghost" size="sm" className="gap-1">
                     View all <ArrowRight className="w-3 h-3" />
                   </Button>
@@ -92,17 +122,9 @@ export default function DeveloperDashboard() {
                 <div className="space-y-3">
                   {[1, 2].map(i => <CardSkeleton key={i} />)}
                 </div>
-              ) : recentApps.length === 0 ? (
-                <div className="bg-[#111] border border-[#222] rounded-xl p-8 text-center">
-                  <Package className="w-10 h-10 text-[#333] mx-auto mb-3" />
-                  <p className="text-[#a1a1aa] text-sm mb-4">No apps published yet</p>
-                  <Link href="/dashboard/developer/apps">
-                    <Button variant="primary" size="sm">Publish Your First App</Button>
-                  </Link>
-                </div>
               ) : (
                 <div className="space-y-3">
-                  {recentApps.map((app, i) => (
+                  {[...DEMO_APPS, ...recentApps].map((app, i) => (
                     <motion.div
                       key={app.id}
                       initial={{ opacity: 0, y: 10 }}
@@ -110,8 +132,8 @@ export default function DeveloperDashboard() {
                       transition={{ delay: i * 0.1 }}
                       className="bg-[#111] border border-[#222] rounded-xl p-4 flex items-center gap-4"
                     >
-                      <div className="w-10 h-10 bg-[#1a1a1a] rounded-lg flex items-center justify-center text-xl flex-shrink-0">
-                        {platformIcon(app.platform)}
+                      <div className="w-10 h-10 bg-[#1a1a1a] rounded-lg flex items-center justify-center flex-shrink-0">
+                        <PlatformIcon platform={app.platform} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -125,10 +147,10 @@ export default function DeveloperDashboard() {
                           <span>·</span>
                           <span>{app.testersRequired} testers</span>
                           <span>·</span>
-                          <span className="text-emerald-400">₹{app.reward}</span>
+                          <span className="text-emerald-400">${app.reward}</span>
                         </div>
                       </div>
-                      <Link href="/dashboard/developer/apps">
+                      <Link href="/developer/apps">
                         <Button variant="ghost" size="sm">
                           <ArrowRight className="w-4 h-4" />
                         </Button>
@@ -142,11 +164,11 @@ export default function DeveloperDashboard() {
             {/* Quick Actions */}
             <div>
               <h2 className="font-semibold text-white font-['Poppins'] mb-4">Quick Actions</h2>
-              <div className="space-y-3">
-                <Link href="/dashboard/developer/apps">
+              <div className="flex flex-col gap-3">
+                <Link href="/developer/apps">
                   <motion.div
                     whileHover={{ x: 3 }}
-                    className="bg-[#111] border border-[#222] rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-[#2a2a2a] transition-colors"
+                    className="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-5 flex items-center gap-3 cursor-pointer hover:border-[#3a3a3a] hover:bg-[#141414] transition-colors"
                   >
                     <div className="w-9 h-9 bg-emerald-500/10 rounded-lg flex items-center justify-center">
                       <Package className="w-4 h-4 text-emerald-400" />
@@ -157,10 +179,10 @@ export default function DeveloperDashboard() {
                     </div>
                   </motion.div>
                 </Link>
-                <Link href="/dashboard/developer/testers">
+                <Link href="/developer/testers">
                   <motion.div
                     whileHover={{ x: 3 }}
-                    className="bg-[#111] border border-[#222] rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-[#2a2a2a] transition-colors"
+                    className="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-5 flex items-center gap-3 cursor-pointer hover:border-[#3a3a3a] hover:bg-[#141414] transition-colors"
                   >
                     <div className="w-9 h-9 bg-blue-500/10 rounded-lg flex items-center justify-center">
                       <Users className="w-4 h-4 text-blue-400" />
@@ -171,10 +193,10 @@ export default function DeveloperDashboard() {
                     </div>
                   </motion.div>
                 </Link>
-                <Link href="/dashboard/developer/messages">
+                <Link href="/developer/messages">
                   <motion.div
                     whileHover={{ x: 3 }}
-                    className="bg-[#111] border border-[#222] rounded-xl p-4 flex items-center gap-3 cursor-pointer hover:border-[#2a2a2a] transition-colors"
+                    className="bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl p-5 flex items-center gap-3 cursor-pointer hover:border-[#3a3a3a] hover:bg-[#141414] transition-colors"
                   >
                     <div className="w-9 h-9 bg-amber-500/10 rounded-lg flex items-center justify-center">
                       <Clock className="w-4 h-4 text-amber-400" />

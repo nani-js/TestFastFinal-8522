@@ -76,6 +76,7 @@ export const apps = sqliteTable("apps", {
   testersRequired: integer("testers_required").notNull().default(5),
   testingDays: integer("testing_days").notNull().default(14),
   apkLink: text("apk_link"),
+  logoUrl: text("logo_url"),
   screenshots: text("screenshots").notNull().default("[]"),
   status: text("status", { enum: ["active", "paused", "completed"] }).notNull().default("active"),
   createdAt: integer("created_at", { mode: "timestamp" })

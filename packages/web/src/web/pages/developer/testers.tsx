@@ -21,7 +21,104 @@ interface Tester {
   rating?: number;
   completedTests?: number;
   isPremium?: boolean | number;
+  twitterHandle?: string;
 }
+
+const DEMO_TESTERS: Tester[] = [
+  {
+    userId: "demo-tester-1",
+    name: "Arjun Sharma",
+    bio: "Android specialist with 4 years of bug hunting. Focused on performance and UX edge cases.",
+    skills: JSON.stringify(["Android", "Performance Testing", "UI/UX", "Crash Reporting"]),
+    devices: JSON.stringify(["Pixel 7 Pro", "Samsung Galaxy S23"]),
+    experience: "expert",
+    rating: 4.9,
+    completedTests: 47,
+    isPremium: true,
+    twitterHandle: "arjun_tests",
+  },
+  {
+    userId: "demo-tester-2",
+    name: "Priya Kapoor",
+    bio: "QA engineer by day, app tester by passion. Specialises in health and fintech apps.",
+    skills: JSON.stringify(["iOS", "Android", "Regression Testing", "API Testing"]),
+    devices: JSON.stringify(["iPhone 15", "OnePlus 11"]),
+    experience: "expert",
+    rating: 4.8,
+    completedTests: 61,
+    isPremium: true,
+    twitterHandle: "priyakapoor_qa",
+  },
+  {
+    userId: "demo-tester-3",
+    name: "Rahul Verma",
+    bio: "Intermediate tester with a knack for finding login and onboarding bugs.",
+    skills: JSON.stringify(["Android", "Manual Testing", "Onboarding Flows"]),
+    devices: JSON.stringify(["Redmi Note 12", "Moto G84"]),
+    experience: "intermediate",
+    rating: 4.3,
+    completedTests: 19,
+    isPremium: false,
+    twitterHandle: "rahulv_tests",
+  },
+  {
+    userId: "demo-tester-4",
+    name: "Sneha Iyer",
+    bio: "Freelance tester focused on accessibility and localisation testing.",
+    skills: JSON.stringify(["Accessibility", "iOS", "Localisation"]),
+    devices: JSON.stringify(["iPhone SE 2022", "iPad Air"]),
+    experience: "intermediate",
+    rating: 4.5,
+    completedTests: 28,
+    isPremium: false,
+  },
+  {
+    userId: "demo-tester-5",
+    name: "Vikram Das",
+    bio: "Beginner tester with fresh eyes — great at catching first-impression UX issues.",
+    skills: JSON.stringify(["Android", "Exploratory Testing"]),
+    devices: JSON.stringify(["Realme 11 Pro"]),
+    experience: "beginner",
+    rating: 4.0,
+    completedTests: 7,
+    isPremium: false,
+  },
+  {
+    userId: "demo-tester-6",
+    name: "Kavitha Nair",
+    bio: "Web and mobile tester with expertise in cross-browser compatibility.",
+    skills: JSON.stringify(["Web", "Cross-browser", "Selenium", "Manual Testing"]),
+    devices: JSON.stringify(["MacBook Pro", "Samsung Galaxy Tab"]),
+    experience: "intermediate",
+    rating: 4.6,
+    completedTests: 34,
+    isPremium: false,
+    twitterHandle: "kavithanair_qa",
+  },
+  {
+    userId: "demo-tester-7",
+    name: "Rohit Mehta",
+    bio: "Full-stack developer turned tester. Exceptional at API and backend integration tests.",
+    skills: JSON.stringify(["API Testing", "Web", "Postman", "Android"]),
+    devices: JSON.stringify(["Pixel 6a", "Dell XPS 15"]),
+    experience: "expert",
+    rating: 4.7,
+    completedTests: 52,
+    isPremium: false,
+    twitterHandle: "rohitmehta_dev",
+  },
+  {
+    userId: "demo-tester-8",
+    name: "Anjali Singh",
+    bio: "Consumer app enthusiast who tests from a real user perspective.",
+    skills: JSON.stringify(["Android", "User Research", "Feedback Writing"]),
+    devices: JSON.stringify(["Samsung Galaxy A54"]),
+    experience: "beginner",
+    rating: 4.1,
+    completedTests: 11,
+    isPremium: false,
+  },
+];
 
 export default function DeveloperTestersPage() {
   const [testers, setTesters] = useState<Tester[]>([]);
@@ -35,7 +132,7 @@ export default function DeveloperTestersPage() {
   useEffect(() => {
     fetch("/api/testers", { credentials: "include" })
       .then(r => r.json())
-      .then(d => setTesters(d.testers ?? []))
+      .then(d => setTesters([...DEMO_TESTERS, ...(d.testers ?? [])]))
       .finally(() => setLoading(false));
   }, []);
 
@@ -60,7 +157,7 @@ export default function DeveloperTestersPage() {
     setSending(false);
     setMessageModal({ open: false, tester: null });
     setMessageText("");
-    navigate("/dashboard/developer/messages");
+    navigate("/developer/messages");
   };
 
   return (

@@ -30,11 +30,12 @@ export function getInitials(name: string): string {
 }
 
 export function getPlatformIcon(platform: string): string {
+  // kept for legacy usage, use getPlatformIconElement for React
   switch (platform) {
-    case "android": return "🤖";
-    case "ios": return "🍎";
-    case "web": return "🌐";
-    default: return "📱";
+    case "android": return "android";
+    case "ios": return "ios";
+    case "web": return "web";
+    default: return "mobile";
   }
 }
 
